@@ -2,7 +2,9 @@
 // redfin-mcp entrypoint.
 //
 // Boot sequence:
-//   1. Construct a FetchproxyTransport listening on 127.0.0.1:37149.
+//   1. Construct a FetchproxyTransport. Its port is left unset unless
+//      REDFIN_WS_PORT overrides it, so @fetchproxy/server applies
+//      FETCHPROXY_WS_PORT ?? 37149 — the port the whole fleet shares.
 //      The shared ContextMint Bridge extension — installed
 //      separately, not in this repo — connects here.
 //      See https://github.com/chrischall/fetchproxy.
@@ -17,7 +19,8 @@
 // The transport outlives the MCP session. On SIGINT/SIGTERM the
 // `shutdown.onSignal` hook closes it so ports/connections don't leak
 // between client restarts.
-import { runMcp, readEnvVar } from '@chrischall/mcp-utils';
+import { runMcp, readEnvVar, readPortEnv } from '@chrischall/mcp-utils';
+import { FETCHPROXY_DEFAULT_PORT } from '@chrischall/mcp-utils/fetchproxy';
 import { RedfinClient } from './client.js';
 import { resolveWsPort } from './port.js';
 import { FetchproxyTransport } from './transport-fetchproxy.js';
@@ -79,7 +82,7 @@ await runMcp({
     (server) => registerSessionTools(server, sessions),
   ],
   banner:
-    `[redfin-mcp] v${VERSION} — WebSocket bridge via @fetchproxy/server on 127.0.0.1:${port ?? 37149}. ` +
+    `[redfin-mcp] v${VERSION} — WebSocket bridge via @fetchproxy/server on 127.0.0.1:${port ?? readPortEnv('FETCHPROXY_WS_PORT', FETCHPROXY_DEFAULT_PORT)}. ` +
     'Install the ContextMint Bridge extension (see https://github.com/nullnet-app/contextmint-bridge/releases) ' +
     'and sign into redfin.com. This project was developed and is maintained by AI (Claude). ' +
     'Use at your own discretion.',

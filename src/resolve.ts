@@ -22,6 +22,7 @@
  *      provided. Round-3 corpus showed mountain MLS addresses
  *      autocomplete is blind to but gis search has indexed.
  */
+import { messageOf } from '@chrischall/mcp-utils';
 import { addressMatch, parseAddress } from '@chrischall/realty-core';
 import type { RedfinClient } from './client.js';
 import { throwIfAborted } from './deadline.js';
@@ -409,7 +410,7 @@ async function searchFallbackResolve(
       guardInput
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = messageOf(err);
     const stripped = msg.replace(/^redfin_search_properties:\s*/, '');
     throw new Error(`address resolution (search-fallback rung): ${stripped}`);
   }

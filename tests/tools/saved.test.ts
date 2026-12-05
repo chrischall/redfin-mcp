@@ -7,7 +7,7 @@ import {
   parseAvailablePhotos,
   registerSavedTools,
 } from '../../src/tools/saved.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchHtml = vi.fn();
 const mockFetchStingrayJson = vi.fn();

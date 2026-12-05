@@ -6,7 +6,7 @@ import {
   redfinPhotoLast3,
   registerPhotosTools,
 } from '../../src/tools/photos.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

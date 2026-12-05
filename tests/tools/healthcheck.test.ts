@@ -7,9 +7,9 @@ import {
   FetchproxySessionNotReadyError,
   FetchproxyTimeoutError,
   classifyBridgeError,
-} from '../../src/transport-fetchproxy.js';
+} from '@chrischall/mcp-utils/fetchproxy';
 import type { BridgeProbeResult, BridgeStatus } from '../../src/transport.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 // Full `@fetchproxy/server` 2.5.0 `BridgeHealth` shape — the shared
 // healthcheck reads `session` + `lastExtensionMessageAt` off it.
@@ -25,7 +25,7 @@ const DEFAULT_STATUS: BridgeStatus = {
   lastFailureReason: null,
   consecutiveFailures: 0,
   lastExtensionMessageAt: null,
-  session: { state: 'linked', pairCode: null, extensionConnected: true },
+  session: { state: 'linked', pairCode: null, extensionConnected: true, unavailableCapabilities: [], features: [], platform: null },
   keepAlive: {
     enabled: true,
     intervalMs: 25_000,
@@ -73,6 +73,8 @@ function stubClient(args: {
           pending_pair_code: status.session.pairCode,
           extension_connected: status.session.extensionConnected,
           last_extension_message_at: status.lastExtensionMessageAt,
+          unavailable_capabilities: status.session.unavailableCapabilities,
+          platform: status.session.platform,
         };
         const start = Date.now();
         try {
@@ -308,6 +310,9 @@ describe('redfin_healthcheck tool', () => {
           state: 'pair_pending',
           pairCode: 'QX7K',
           extensionConnected: true,
+          unavailableCapabilities: [],
+          features: [],
+          platform: null,
         },
       },
       fetchHtml: vi.fn().mockRejectedValue(
@@ -335,6 +340,9 @@ describe('redfin_healthcheck tool', () => {
           state: 'extension_disconnected',
           pairCode: null,
           extensionConnected: false,
+          unavailableCapabilities: [],
+          features: [],
+          platform: null,
         },
       },
       fetchHtml: vi.fn().mockRejectedValue(

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import type { RedfinClient } from '../../src/client.js';
 import { registerGetByAddressTools } from '../../src/tools/get-by-address.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

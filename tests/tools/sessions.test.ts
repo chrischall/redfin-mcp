@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { createSessionRegistry } from '@chrischall/mcp-utils/session';
 import { registerSessionTools } from '../../src/tools/sessions.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 let harness: Awaited<ReturnType<typeof createTestHarness>>;
 // One registry instance closure-captured by the harness; reset between tests

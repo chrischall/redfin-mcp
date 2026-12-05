@@ -89,4 +89,23 @@ describe('FetchproxyTransport — constructor options', () => {
     expect(factoryCalls.length).toBe(1);
     expect(factoryCalls[0]!.fetchTimeoutMs).toBe(20_000);
   });
+
+  it('leaves the port unset when none is given, so @fetchproxy/server applies FETCHPROXY_WS_PORT ?? 37149', async () => {
+    // A literal 37149 here used to defeat the fleet-wide FETCHPROXY_WS_PORT
+    // override (mcp-utils 3.13 centralization, §4b).
+    const { FetchproxyTransport } = await import(
+      '../src/transport-fetchproxy.js'
+    );
+    new FetchproxyTransport({ version: '0.0.0-test' });
+    expect(factoryCalls.length).toBe(1);
+    expect(factoryCalls[0]!.port).toBeUndefined();
+  });
+
+  it('forwards an explicit REDFIN_WS_PORT override', async () => {
+    const { FetchproxyTransport } = await import(
+      '../src/transport-fetchproxy.js'
+    );
+    new FetchproxyTransport({ version: '0.0.0-test', port: 40000 });
+    expect(factoryCalls[0]!.port).toBe(40000);
+  });
 });

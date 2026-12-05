@@ -2,12 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { FetchproxyTimeoutError } from '@chrischall/mcp-utils/fetchproxy';
 import type { RedfinClient } from '../../src/client.js';
 import { registerResolveAddressesTools } from '../../src/tools/resolve-addresses.js';
-import {
-  createFetchGate,
-  createTestHarness,
-  parseToolResult,
-  settle,
-} from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { createFetchGate, settle } from '../helpers.js';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {
@@ -703,7 +699,7 @@ describe('redfin_resolve_addresses stops issuing fetches after the deadline (fle
     // Release several times so both the retry path and the runner's
     // dequeue-next path get a chance to issue more work.
     for (let round = 0; round < 3; round += 1) {
-      gate.rejectAll(new FetchproxyTimeoutError('slow'));
+      gate.rejectAll(new FetchproxyTimeoutError({ url: '/slow', timeoutMs: 30_000 }));
       await settle();
     }
     expect(mockFetchStingrayJson.mock.calls.length).toBe(callsAtDeadline);

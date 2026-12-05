@@ -4,7 +4,7 @@ import {
   formatRentalComp,
   registerRentalsTools,
 } from '../../src/tools/rentals.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

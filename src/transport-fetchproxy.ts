@@ -37,12 +37,6 @@
 import {
   createFetchproxyTransport,
   type FetchproxyTransport as FetchproxyVerbTransport,
-  FetchproxyBridgeDownError,
-  FetchproxySessionNotReadyError,
-  FetchproxyTimeoutError,
-  FetchproxyProtocolError,
-  classifyBridgeError,
-  type BridgeError,
 } from '@chrischall/mcp-utils/fetchproxy';
 import type {
   BridgeProbeResult,
@@ -52,19 +46,6 @@ import type {
   RedfinTransport,
 } from './transport.js';
 
-// Re-exported so downstream callers (healthcheck, future tools) can
-// still `import { FetchproxyBridgeDownError } from './transport-fetchproxy.js'`.
-export {
-  FetchproxyBridgeDownError,
-  FetchproxySessionNotReadyError,
-  FetchproxyTimeoutError,
-  FetchproxyProtocolError,
-  classifyBridgeError,
-};
-export type { BridgeError };
-
-const DEFAULT_PORT = 37_149;
-
 const DEBUG = process.env.REDFIN_DEBUG === '1';
 
 function log(...args: unknown[]): void {
@@ -72,6 +53,11 @@ function log(...args: unknown[]): void {
 }
 
 export interface FetchproxyTransportOptions {
+  /**
+   * Bridge port (the validated `REDFIN_WS_PORT` override). Leave it unset to
+   * let @fetchproxy/server apply its own `FETCHPROXY_WS_PORT ?? 37149`
+   * default — the port the whole fleet shares.
+   */
   port?: number;
   /** MCP server name announced to the extension. Defaults to 'redfin-mcp'. */
   server?: string;
@@ -83,11 +69,13 @@ export interface FetchproxyTransportOptions {
 
 export class FetchproxyTransport implements RedfinTransport {
   private readonly inner: FetchproxyVerbTransport;
-  private readonly port: number;
+  private readonly port: number | undefined;
   private readonly serverVersion: string;
 
   constructor(opts: FetchproxyTransportOptions) {
-    this.port = opts.port ?? DEFAULT_PORT;
+    // Unset stays unset: createFetchproxyTransport does not forward an
+    // undefined port, so fetchproxy's FETCHPROXY_WS_PORT ?? 37149 applies.
+    this.port = opts.port;
     this.serverVersion = opts.version;
     this.inner = createFetchproxyTransport<FetchproxyVerbTransport>({
       port: this.port,
