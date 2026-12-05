@@ -71,7 +71,7 @@ const EXPECTED_INTENT: Record<string, string> = {
   redfin_get_saved_searches: 'lookup',
   redfin_calculate_mortgage: 'other',
   redfin_calculate_affordability: 'other',
-  redfin_get_session_context: 'lookup',
+  redfin_get_session_context: 'other',
   redfin_register_session: 'other',
   redfin_set_active_session: 'other',
 };
@@ -185,19 +185,18 @@ describe('_meta.mint on every served tool', () => {
   });
 });
 
-describe('withMintMeta', () => {
-  it('adds _meta only to the named tools, keeps any _meta already set, and passes the rest of the server through', async () => {
-    const { withMintMeta, homeMeta } = await import('../src/tools/hints.js');
+describe('withHint', () => {
+  it('merges the hint into the _meta of the tool a realty-core registrar registers, keeping its other _meta', async () => {
+    const { withHint, homeMeta } = await import('../src/tools/hints.js');
     const h = await createTestHarness((server) => {
-      const wrapped = withMintMeta(server, { named: homeMeta('lookup') });
-      expect(wrapped.isConnected()).toBe(false);
-      expect(wrapped.server).toBe(server.server);
-      wrapped.registerTool('named', { description: 'n', _meta: { other: 1 } }, async () => ({ content: [] }));
-      wrapped.registerTool('unnamed', { description: 'u' }, async () => ({ content: [] }));
+      withHint(server, homeMeta('lookup')).registerTool(
+        'named',
+        { description: 'n', _meta: { other: 1 } } as never,
+        async () => ({ content: [] })
+      );
     });
     const listed = (await h.client.listTools()).tools as Array<{ name: string; _meta?: Record<string, unknown> }>;
     await h.close();
     expect(listed.find((t) => t.name === 'named')?._meta).toEqual({ other: 1, mint: { domain: 'home', intent: 'lookup' } });
-    expect(listed.find((t) => t.name === 'unnamed')?._meta).toBeUndefined();
   });
 });

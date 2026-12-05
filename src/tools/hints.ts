@@ -1,7 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/server';
+import type { ToolServerLike } from '@chrischall/realty-core';
+import { mintMeta, withMintMeta, type MintMeta } from '@chrischall/mcp-utils/mint';
 
 /**
- * `_meta.mint` hints (the mcp-host context-groups contract): which canonical
+ * `_meta.mint` hints (the mcp-host context-groups contract, held in
+ * `@chrischall/mcp-utils/mint`): which canonical
  * group a tool belongs to, what kind of ask it answers, and everyday words
  * its name and description lack. Inert data to any other client.
  *
@@ -11,23 +14,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
  * needs a place or home the person names. So no tool is canonical, and none
  * declares `subject` or `when`.
  */
-type MintIntent = 'lookup' | 'other';
-
-type MintHint = {
-  domain: 'home';
-  intent: MintIntent;
-  aliases?: string[];
-};
-
-/** A type alias, not an interface, so it fits the SDK's `_meta: Record<string, unknown>`. */
-export type MintMeta = {
-  mint: MintHint;
-};
-
-/** A home-group hint with the given intent (and optional aliases). */
-export function homeMeta(intent: MintIntent, aliases?: string[]): MintMeta {
-  return { mint: aliases ? { domain: 'home', intent, aliases } : { domain: 'home', intent } };
-}
+export const homeMeta = mintMeta('home');
 
 /** What people say when they are house-hunting. Lowercase, ≤ 8, each ≤ 40 chars. */
 export const FOR_SALE_ALIASES = ['for sale', 'house hunting', 'homes for sale', 'listings', 'open house', 'condo', 'townhouse'];
@@ -60,23 +47,18 @@ export const MORTGAGE_ALIASES = ['mortgage', 'monthly payment', 'home loan', 'pi
 export const AFFORDABILITY_ALIASES = ['how much house', 'can i afford', 'afford', 'home budget'];
 
 /**
- * A view of `server` whose `registerTool` adds the named tools' `_meta` and
- * passes everything else through untouched — for the shared registrars
- * (realty-core's calculators, mcp-utils' session trio), which take no
- * `_meta` option of their own.
+ * `server` as the `ToolServerLike` realty-core's calculator registrars take,
+ * with `hint` merged into the `_meta` of the one tool they register.
+ * realty-core's `registerMortgageTool` / `registerAffordabilityTool` take no
+ * `_meta` option yet; this adapter goes once they do.
  */
-export function withMintMeta(server: McpServer, metaByName: Record<string, MintMeta>): McpServer {
-  const registerTool = ((name: string, config: Record<string, unknown>, cb: unknown) =>
-    (server.registerTool as (n: string, c: unknown, f: unknown) => unknown)(
-      name,
-      metaByName[name] ? { ...config, _meta: { ...(config._meta as object | undefined), ...metaByName[name] } } : config,
-      cb
-    )) as McpServer['registerTool'];
-  return new Proxy(server, {
-    get(target, prop) {
-      if (prop === 'registerTool') return registerTool;
-      const value = Reflect.get(target, prop, target) as unknown;
-      return typeof value === 'function' ? value.bind(target) : value;
-    },
-  });
+export function withHint(server: McpServer, hint: MintMeta): ToolServerLike {
+  return {
+    registerTool: (name, config, handler) =>
+      (server.registerTool as (n: string, c: unknown, h: unknown) => unknown)(
+        name,
+        { ...config, _meta: withMintMeta((config as { _meta?: Record<string, unknown> })._meta, hint) },
+        handler
+      ),
+  };
 }

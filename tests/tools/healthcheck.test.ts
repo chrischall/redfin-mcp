@@ -7,7 +7,7 @@ import {
   FetchproxySessionNotReadyError,
   FetchproxyTimeoutError,
   classifyBridgeError,
-} from '../../src/transport-fetchproxy.js';
+} from '@chrischall/mcp-utils/fetchproxy';
 import type { BridgeProbeResult, BridgeStatus } from '../../src/transport.js';
 import { createTestHarness, parseToolResult } from '../helpers.js';
 
