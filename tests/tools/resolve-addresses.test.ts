@@ -2,12 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { FetchproxyTimeoutError } from '@chrischall/mcp-utils/fetchproxy';
 import type { RedfinClient } from '../../src/client.js';
 import { registerResolveAddressesTools } from '../../src/tools/resolve-addresses.js';
-import {
-  createFetchGate,
-  createTestHarness,
-  parseToolResult,
-  settle,
-} from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { createFetchGate, settle } from '../helpers.js';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

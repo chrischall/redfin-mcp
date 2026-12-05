@@ -4,7 +4,7 @@ import {
   registerMortgageTools,
   type MortgageBreakdown,
 } from '../../src/tools/mortgage.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 describe('computeMortgage', () => {
   it('computes the canonical 30-year fixed P&I', () => {

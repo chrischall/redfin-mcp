@@ -7,7 +7,7 @@ import {
   normalizeEvents,
   registerHistoryTools,
 } from '../../src/tools/history.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

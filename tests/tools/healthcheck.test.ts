@@ -9,7 +9,7 @@ import {
   classifyBridgeError,
 } from '@chrischall/mcp-utils/fetchproxy';
 import type { BridgeProbeResult, BridgeStatus } from '../../src/transport.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 // Full `@fetchproxy/server` 2.5.0 `BridgeHealth` shape — the shared
 // healthcheck reads `session` + `lastExtensionMessageAt` off it.

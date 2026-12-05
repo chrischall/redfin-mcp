@@ -5,12 +5,8 @@ import {
 } from '@chrischall/mcp-utils/fetchproxy';
 import type { RedfinClient } from '../../src/client.js';
 import { buildSummary, registerCompareTools } from '../../src/tools/compare.js';
-import {
-  createFetchGate,
-  createTestHarness,
-  parseToolResult,
-  settle,
-} from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { createFetchGate, settle } from '../helpers.js';
 
 const mockFetchStingrayJson = vi.fn();
 const mockClient = {

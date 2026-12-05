@@ -6,12 +6,8 @@ import {
 } from '@chrischall/mcp-utils/fetchproxy';
 import type { RedfinClient } from '../../src/client.js';
 import { registerBulkGetTools } from '../../src/tools/bulk-get.js';
-import {
-  createFetchGate,
-  createTestHarness,
-  parseToolResult,
-  settle,
-} from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { createFetchGate, settle } from '../helpers.js';
 
 const mockFetchStingrayJson = vi.fn();
 const mockResolveCanonicalUrl = vi.fn();

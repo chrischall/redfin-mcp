@@ -3,7 +3,7 @@ import {
   computeAffordability,
   registerAffordabilityTools,
 } from '../../src/tools/affordability.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 describe('computeAffordability', () => {
   it('binds on front-end (28%) when debts are light', () => {
