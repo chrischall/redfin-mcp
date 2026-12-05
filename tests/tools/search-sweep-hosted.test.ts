@@ -11,6 +11,10 @@ import { inflateRawSync } from 'node:zlib';
 import type { RedfinClient } from '../../src/client.js';
 import { sweepRedfinArea, sweepRedfinZips, type RawHome } from '../../src/tools/search.js';
 
+// The sweep returns a union (inline results / a written file / an uploaded
+// link); read it loosely where a test asserts on one branch's fields.
+type Loose = Record<string, any>;
+
 const BASE = 'https://host.example/b/reg_0123456789abcdef01234567';
 
 const fetchStingrayJson = vi.fn();
@@ -67,7 +71,7 @@ describe('redfin_sweep_area output on a hosted deployment', () => {
   it('uploads the full result set as a zip and returns a signed link, never touching disk', async () => {
     hostedWithStore();
     fetchStingrayJson.mockResolvedValueOnce({ payload: { homes: [home(1, 700000), home(2, 650000)] } });
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: 'area.json' });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: 'area.json' });
 
     expect(s).not.toHaveProperty('output_path');
     expect(s).not.toHaveProperty('results');
@@ -90,7 +94,7 @@ describe('redfin_sweep_area output on a hosted deployment', () => {
   it('keeps only the file name of an absolute output_path (the runner disk is not the caller\'s)', async () => {
     hostedWithStore();
     fetchStingrayJson.mockResolvedValueOnce({ payload: { homes: [home(1, 700000)] } });
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: '/Users/someone/Downloads/sweep.json' });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: '/Users/someone/Downloads/sweep.json' });
     expect(s.output_file).toBe('sweep.json');
     expect(unzipOne(puts[0]!.bytes).name).toBe('sweep.json');
   });
@@ -100,7 +104,7 @@ describe('redfin_sweep_area output on a hosted deployment', () => {
     fetchStingrayJson
       .mockResolvedValueOnce({ resultCode: 0, payload: { sections: [{ name: 'Places', rows: [{ id: '2_1', name: '90001', url: '/zipcode/90001' }] }] } })
       .mockResolvedValueOnce({ payload: { homes: [home(7, 500000)] } });
-    const s = await sweepRedfinZips(client, { zips: ['90001'], delay_ms: 0, output_path: 'z.json' });
+    const s: Loose = await sweepRedfinZips(client, { zips: ['90001'], delay_ms: 0, output_path: 'z.json' });
     expect(s.output_url).toMatch(/\/exp\/.+\/part-0001\.zip\?/);
     expect(s).not.toHaveProperty('results');
     expect(JSON.parse(unzipOne(puts[0]!.bytes).text).results.map((r: { property_id: number }) => r.property_id)).toEqual([7]);
@@ -153,7 +157,7 @@ describe('redfin_sweep_area output on a hosted deployment', () => {
 describe('redfin_sweep_area output locally', () => {
   it('writes to disk exactly as before and never calls the blob store', async () => {
     fetchStingrayJson.mockResolvedValueOnce({ payload: { homes: [home(1, 700000)] } });
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: 'r.json' });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: 'r.json' });
     expect(s.output_path).toBe(join(outRoot, 'r.json'));
     expect(s).not.toHaveProperty('output_url');
     expect(readdirSync(outRoot)).toEqual(['r.json']);

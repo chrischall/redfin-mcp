@@ -16,6 +16,10 @@ import {
   type RawHome,
 } from '../../src/tools/search.js';
 
+// The sweep returns a union (inline results / a written file / an uploaded
+// link); read it loosely where a test asserts on one branch's fields.
+type Loose = Record<string, any>;
+
 const fetchStingrayJson = vi.fn();
 const client = { fetchStingrayJson } as unknown as RedfinClient;
 // sweep output is confined to REDFIN_OUTPUT_DIR (fleet-audit#1322).
@@ -79,7 +83,7 @@ describe('sweepRedfinArea', () => {
       .mockResolvedValueOnce({ payload: { homes: [] } })
       .mockResolvedValueOnce({ payload: { homes: [home(5003, 600000, 37.25, -121.85, 1, 1)] } }); // fails beds
     const out = join(outRoot, 'r.json');
-    const s = await sweepRedfinArea(client, { bounds: box, price_max: 900000, beds_min: 2, delay_ms: 0, output_path: out });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, price_max: 900000, beds_min: 2, delay_ms: 0, output_path: out });
     expect(s.complete).toBe(true);
     expect(s.split_tiles).toBe(1);
     expect(s.leaf_tiles).toBe(4);
@@ -91,7 +95,7 @@ describe('sweepRedfinArea', () => {
   it('stops and reports incomplete when every polygon shape is ignored', async () => {
     fetchStingrayJson.mockResolvedValue({ payload: { homes: Array.from({ length: 10 }, (_, i) => home(i + 1, 1, 40.7, -74.0)) } });
     const out = join(outRoot, 'r.json');
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: out });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0, output_path: out });
     expect(s.complete).toBe(false);
     expect(s.poly_variant).toBeNull();
     expect(s.unique_listings).toBe(0);
@@ -103,7 +107,7 @@ describe('sweepRedfinArea', () => {
     fetchStingrayJson
       .mockResolvedValueOnce({ payload: { homes: elsewhere } }) // user_poly ignored
       .mockResolvedValueOnce({ payload: { homes: [home(7, 700000)] } }); // viewport works
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0 });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0 });
     expect(s.poly_variant).toBe('viewport');
     expect(s.complete).toBe(true);
     expect(s.requests).toBe(2);
@@ -143,11 +147,11 @@ describe('sweepRedfinArea — follow-ups from #272', () => {
       .mockResolvedValueOnce({ payload: { homes: [home(5000, 700000, 37.35, -121.85)] } })
       .mockResolvedValueOnce({ payload: { homes: [] } })
       .mockResolvedValueOnce({ payload: { homes: [] } });
-    const s = await sweepRedfinArea(client, { bounds: box, delay_ms: 0 });
+    const s: Loose = await sweepRedfinArea(client, { bounds: box, delay_ms: 0 });
     expect(s.requests).toBe(5); // the drifted tile is not quartered
     expect(s.drift_tiles).toBe(1);
     expect(s.complete).toBe(false);
-    expect(s.results?.map((r) => r.property_id)).toEqual([5000]);
+    expect(s.results?.map((r: { property_id: number }) => r.property_id)).toEqual([5000]);
   });
   it('never sends more polygon probes than max_requests allows', async () => {
     fetchStingrayJson.mockResolvedValue({ payload: { homes: Array.from({ length: 10 }, (_, i) => home(i + 1, 1, 40.7, -74.0)) } });
@@ -168,7 +172,7 @@ describe('sweepRedfinArea — follow-ups from #272', () => {
   });
   it('writes a bare file name into the REDFIN_OUTPUT_DIR root (fleet-audit#1322)', async () => {
     fetchStingrayJson.mockResolvedValue({ payload: { homes: [] } });
-    const s = await sweepRedfinArea(client, { zips: ['95133'], delay_ms: 0, output_path: 'r.json' });
+    const s: Loose = await sweepRedfinArea(client, { zips: ['95133'], delay_ms: 0, output_path: 'r.json' });
     expect(s.output_path).toBe(join(outRoot, 'r.json'));
     expect(existsSync(join(outRoot, 'r.json'))).toBe(true);
   });

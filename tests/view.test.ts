@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
 import { viewResponse, RF_VIEWS } from '../src/view.js';
 
-const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
 describe('the rungs', () => {
   it('offers compact and full, and not raw', () => {
@@ -90,7 +91,7 @@ describe('the raw upstream photo URL does NOT survive compact', () => {
 describe('whitespace', () => {
   it('emits none of its own, and never touches whitespace inside a value', () => {
     const remarks = 'Charming.\n\n  Needs work.   ';
-    const text = viewResponse('compact', { remarks }).content[0].text;
+    const text = textOf(viewResponse('compact', { remarks }));
     expect(text.split('\n')).toHaveLength(1);
     expect(JSON.parse(text).remarks).toBe(remarks);
   });
