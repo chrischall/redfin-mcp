@@ -97,7 +97,10 @@ src/
                         #   The registry is the shared createSessionRegistry(),
                         #   constructed in index.ts and passed in.
 
-tests/                  # 1:1 mirror of src/, plus tests/helpers.ts harness.
+tests/                  # 1:1 mirror of src/. The contract tests (hints,
+                        #   annotations, packaging, version sync, server boot)
+                        #   use the @chrischall/mcp-utils/test kit over the
+                        #   served tools/list from tests/_tools.ts.
                         #   All tests mock RedfinClient.{fetchHtml,fetchStingrayJson}.
 ```
 
@@ -106,11 +109,12 @@ Each `tools/*.ts` file exports `registerXxxTools(server, client)` (or `(server)`
 ## Commands
 
 ```bash
-npm run build          # tsc --noEmit + esbuild bundle → dist/bundle.js
-npm test               # vitest, mocked transport, no network
+npm run build          # tsc --noEmit + mcp-utils-bundle → dist/bundle.js
+npm test               # typecheck (src + tests) + vitest, mocked transport, no network
 npm run test:watch
 npm run test:coverage  # v8 coverage, no thresholds
-npx tsc --noEmit       # typecheck only
+npm run typecheck      # typecheck only (tsconfig.test.json: src + tests)
+npm run skills:check   # generated SKILL.md sections are current (after build)
 node dist/bundle.js    # launch the MCP server over stdio (also opens WS)
 ```
 
@@ -121,7 +125,7 @@ No env vars required. Auth lives in the user's signed-in redfin.com tab via the 
 Optional:
 
 ```
-REDFIN_WS_PORT=37149                            # override the fetchproxy WebSocket port
+REDFIN_WS_PORT=40000                            # override the fetchproxy WebSocket port (unset: FETCHPROXY_WS_PORT ?? 37149)
 REDFIN_COMMUNITIES_FILE=/path/to/communities.json  # override community vocabulary (JSON string array)
 REDFIN_DEBUG=1                                  # verbose fetchproxy transport logging to stderr
 REDFIN_OUTPUT_DIR=/path                         # where redfin_sweep_area writes output_path files (default ~/Downloads/redfin-mcp; outside paths refused)
@@ -135,8 +139,8 @@ Hosted (mcp-host sets `MCP_DATA_DIR` / `MCP_BLOB_BASE_URL`): `redfin_sweep_area`
 - Tool return shape: `minifiedResult(data)` from `src/mcp.ts` (a re-export of `@chrischall/mcp-utils`) → `{ content: [{ type: 'text', text: JSON.stringify(data) }] }`. Minified, not pretty-printed: the indentation was ~20% of a large response and nothing downstream reads it. Whitespace INSIDE a value is untouched — a marketing description keeps its paragraph breaks. Don't hand-roll the wrapper.
 - Read tools return through `viewResponse(view, data)` from `src/view.ts` instead, and take `view: viewArg()` in their `inputSchema`. Rungs are `compact` (the default) and `full`; there is no `raw` because these records are ASSEMBLED from several endpoints rather than passed through from one. `compact` is subtractive only — it strips image/avatar URLs and nothing else, because this repo holds no verified record of which Redfin fields matter and an invented field list would hand back records with holes in them. See the docblock in `src/view.ts` for the `keep`/`drop` calls: `image_url` + `thumbnail_url` are KEPT (`formatHomeCard` constructs them from `mlsId` + `dataSourceId`), `primary_photo_url` is DROPPED (`format()` reads it verbatim off Redfin's payload).
 - **Never give `view` to a tool whose product IS the image.** `redfin_get_property_photos` returns `photoUrls` bundles as its entire payload; stripping there doesn't shrink the response, it empties it. It uses `minifiedResult` directly and must keep doing so.
-- Tool annotations: every tool sets `title`, `readOnlyHint`, `idempotentHint`, and `openWorldHint`. Every Redfin-facing tool is `readOnlyHint: true`, `idempotentHint: true`; `openWorldHint` is `true` for network-bound tools and `false` for the pure local calculators. **Exceptions** (`readOnlyHint: false`): `redfin_sweep_area`, because its optional `output_path` writes a local file (never to Redfin) — it refuses relative paths and existing files; and the shared session tools `redfin_register_session` / `redfin_set_active_session`, which write the process-local session registry. All three set an explicit `destructiveHint: false` (the spec defaults it to true): the sweep only ever creates a new file, and the session writes are undone by `redfin_set_active_session`. The shared session registrar exposes no annotation option, so `src/tools/sessions.ts` adds it through a server view; `tests/tool-annotations.test.ts` pins every write's classification and every tool's `openWorldHint` off `tools/list`.
-- `manifest.json`'s `tools` list must name exactly the registered tools — `tests/manifest.test.ts` enforces it, so add a manifest entry with every new tool.
+- Tool annotations: every tool sets `title`, `readOnlyHint`, `idempotentHint`, and `openWorldHint`. Every Redfin-facing tool is `readOnlyHint: true`, `idempotentHint: true`; `openWorldHint` is `true` for network-bound tools and `false` for the pure local calculators. **Exceptions** (`readOnlyHint: false`): `redfin_sweep_area`, because its optional `output_path` writes a local file (never to Redfin) — it refuses relative paths and existing files; and the shared session tools `redfin_register_session` / `redfin_set_active_session`, which write the process-local session registry. All three set an explicit `destructiveHint: false` (the spec defaults it to true): the sweep only ever creates a new file, and the session writes are undone by `redfin_set_active_session`. `src/tools/sessions.ts` passes the session writes' `destructiveHint: false` through the shared registrar's `annotations` option; `tests/tool-annotations.test.ts` pins every write's classification and every tool's `openWorldHint` off `tools/list`.
+- `manifest.json`'s `tools` list, the README and `skills/redfin/SKILL.md` must name exactly the registered tools — `tests/packaging.test.ts` enforces it, so add the entries with every new tool.
 - Path-only inputs to `RedfinClient`: pass `/some/path?with=query`, never a full URL. `FetchproxyTransport` prepends `https://www.redfin.com`. When a tool takes a `url` arg from the user, reduce it via `urlToPath` from `src/url.ts`.
 - Always use `client.fetchStingrayJson(...)` for `/stingray/...` endpoints. Stingray responses carry a `{}&&` anti-CSRF prefix that has to be stripped, AND a `{resultCode, errorMessage, payload}` envelope that needs to be checked. The helper handles both.
 - Write a failing test before implementation (TDD).
@@ -154,35 +158,14 @@ Hosted (mcp-host sets `MCP_DATA_DIR` / `MCP_BLOB_BASE_URL`): `redfin_sweep_area`
 - **Saved searches data is sparse.** Redfin's `/myredfin/saved-searches` page renders entries through React Server Components — there's no clean JSON endpoint. We regex-extract `/{city,zipcode,neighborhood,county,state}/...` URLs and their adjacent display text from the HTML. Best-effort; field shape may evolve.
 - **Sign-in detection.** `src/client.ts::throwIfSignInPage` flags `/login` URL redirects and the AWS WAF challenge interstitial (body matches both `awswaf.com` AND `challenge.js` AND body < 80KB). We deliberately do NOT body-match `/login` since every signed-in page has a "Sign in" link in its nav.
 
-## Publishing constraints
+## Publishing and versioning
 
-The MCP Registry's [server.schema.json](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) caps `server.json`'s `description` at **100 characters**. Values over that fail `mcp-publisher publish` with HTTP 422 (`validation failed: expected length <= 100, location: body.description`). The other description fields (`manifest.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`) have no published length constraint and can stay longer.
-
-Sanity-check before committing a description change:
-
-```bash
-jq -r '.description | length' server.json
-```
-
-## Versioning
-
-Version appears in SEVEN places — all must match. `release-please-config.json` registers them as `extra-files` and bumps them in one PR per release:
-
-1. `package.json` → `"version"`
-2. `package-lock.json` → kept in sync by `npm install --package-lock-only`
-3. `src/index.ts` → `VERSION` const (annotated with `// x-release-please-version`) + startup banner
-4. `manifest.json` → `"version"`
-5. `server.json` → `"version"` and `packages[].version`
-6. `.claude-plugin/plugin.json` → `"version"`
-7. `.claude-plugin/marketplace.json` → `metadata.version` + `plugins[].version`
-
-### Release flow
-
-Commits land on `main` via PR. release-please (`.github/workflows/release-please.yml`) opens or updates a release PR whenever Conventional-Commit messages (`feat:`, `fix:`, etc.) accumulate. Merging the release PR creates the tag and a GitHub Release; the `publish` job then packs `.mcpb` + `.skill`, publishes to npm with provenance, and pushes to the MCP Registry.
-
-### Important
-
-Do NOT manually bump versions or create tags unless the user explicitly asks. release-please owns versioning.
+The `server.json` description limit, the version-bearing files and their
+release-please registration, and "release-please owns versions" are fleet
+rules: see `docs/fleet-conventions.md` in
+[`chrischall/workflows`](https://github.com/chrischall/workflows). The one
+repo-specific fact: this server's version marker is the `VERSION` line in
+`src/index.ts` (`// x-release-please-version`).
 
 <!-- pr-workflow:v3 -->
 ## Pull requests & release notes
@@ -202,4 +185,3 @@ write-verification, transport archetypes, testing traps) live in
 - Don't paste cookies or env-configure auth. Auth lives in the browser.
 - Don't register tools that can't be tested against a mock `RedfinClient`. All tool logic should be behind `fetchHtml` / `fetchStingrayJson` so tests can drive it without a real WS.
 - Don't parse `/stingray/...` responses with anything other than `fetchStingrayJson`. The `{}&&` prefix and envelope check matter.
-- Don't bump versions speculatively. release-please owns that.
