@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.2](https://github.com/chrischall/redfin-mcp/compare/v1.3.1...v1.3.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#320](https://github.com/chrischall/redfin-mcp/issues/320)) ([da254da](https://github.com/chrischall/redfin-mcp/commit/da254dacc872e8b59651f8b1253b283d7ca11cd3))
+* **deps:** bump @chrischall/mcp-utils from 3.13.2 to 3.14.0 in the production-dependencies group ([#324](https://github.com/chrischall/redfin-mcp/issues/324)) ([056de57](https://github.com/chrischall/redfin-mcp/commit/056de578aa858d618948ad42d90676f8544a5735))
+* **deps:** bump @chrischall/mcp-utils from 3.7.2 to 3.9.0 in the production-dependencies group ([#313](https://github.com/chrischall/redfin-mcp/issues/313)) ([6309e91](https://github.com/chrischall/redfin-mcp/commit/6309e918d291cda6afc8fa7c4945df545d307870))
+* **deps:** bump @fetchproxy/server from 3.6.3 to 3.8.0 in the production-dependencies group ([#310](https://github.com/chrischall/redfin-mcp/issues/310)) ([e0c7447](https://github.com/chrischall/redfin-mcp/commit/e0c7447b10f42e3c84f01ab2b07f1f5967aba106))
+* **deps:** bump the production-dependencies group across 1 directory with 2 updates ([#322](https://github.com/chrischall/redfin-mcp/issues/322)) ([1990fec](https://github.com/chrischall/redfin-mcp/commit/1990fec256cdcc471648366c5a3639219681af98))
+* **deps:** bump the security group across 1 directory with 2 updates ([#318](https://github.com/chrischall/redfin-mcp/issues/318)) ([caf86f8](https://github.com/chrischall/redfin-mcp/commit/caf86f8985f5a29a929db06250c0020a83be1eba))
+
 ## [1.3.1](https://github.com/chrischall/redfin-mcp/compare/v1.3.0...v1.3.1) (2026-11-07)
 
 
