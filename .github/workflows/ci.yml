@@ -23,5 +23,5 @@ jobs:
     with:
       node-version: "26"
       build-command: npm run build
-      test-command: npm test
+      test-command: npm test && npm run skills:check
       gate-mode: status
