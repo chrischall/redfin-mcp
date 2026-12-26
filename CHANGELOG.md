@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4](https://github.com/chrischall/redfin-mcp/compare/v1.3.3...v1.3.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/realty-core from 0.6.4 to 0.6.5 in the production-dependencies group ([#335](https://github.com/chrischall/redfin-mcp/issues/335)) ([7d565b6](https://github.com/chrischall/redfin-mcp/commit/7d565b6062e7b32bdfb2995f0cadd2cd077f7c44))
+
 ## [1.3.3](https://github.com/chrischall/redfin-mcp/compare/v1.3.2...v1.3.3) (2026-12-23)
 
 
