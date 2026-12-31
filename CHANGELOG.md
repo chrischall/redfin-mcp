@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.4](https://github.com/chrischall/redfin-mcp/compare/v1.3.3...v1.3.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 and fetchproxy to 3.10.1 ([#337](https://github.com/chrischall/redfin-mcp/issues/337)) ([c77d7c6](https://github.com/chrischall/redfin-mcp/commit/c77d7c634f19f553dbba003d9d0b2246ce3b4207))
+* **deps:** bump @chrischall/realty-core from 0.6.4 to 0.6.5 in the production-dependencies group ([#335](https://github.com/chrischall/redfin-mcp/issues/335)) ([7d565b6](https://github.com/chrischall/redfin-mcp/commit/7d565b6062e7b32bdfb2995f0cadd2cd077f7c44))
+
 ## [1.3.3](https://github.com/chrischall/redfin-mcp/compare/v1.3.2...v1.3.3) (2026-12-23)
 
 
